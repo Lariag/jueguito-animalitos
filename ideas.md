@@ -62,3 +62,5 @@ Escenario:
 
 Niveles:
   - Los niveles se diseñan a mano (con paint mismamente, sin editor ingame) pero para probar la jugabilidad, hay varios niveles básicos que se generan proceduralmente según parámetros (cantidad de gatos, cantidad de agujeros, porcentaje de escenario sólido, etc).
+  - El color de los pixels determina el tipo de terreno u objeto.
+    - Para los objetos, una vez detectado el pixel de su color, se marca como objeto todos los pixels conectados y se coloca en el centro.
