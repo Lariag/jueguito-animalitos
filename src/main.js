@@ -32,3 +32,5 @@ const game = new Phaser.Game({
     ProceduralScene
   ]
 });
+
+window.game = game;

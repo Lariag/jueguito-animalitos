@@ -40,6 +40,9 @@ class Microphone extends PlaceableObject {
         this.markUsed();
         if (this._stool) this._stool.setAlpha(0.45);
         if (this._onCooldownStart) this._onCooldownStart();
+        this.scene.time.delayedCall(120, () => {
+            if (this.active) this.destroy();
+        });
     }
 
     destroy(fromScene) {

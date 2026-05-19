@@ -131,15 +131,19 @@ class Mouse extends BaseEntity {
         // Gravedad ya aplicada por Phaser Arcade Physics
 
         // Cambio de dirección al tocar pared
-        if (this.body.blocked.left) { this.direction = 1;
-            this.setFlipX(false); }
-        if (this.body.blocked.right) { this.direction = -1;
-            this.setFlipX(true); }
+        if (this.body.blocked.left) {
+            this.direction = 1;
+            this.setFlipX(false);
+        }
+        if (this.body.blocked.right) {
+            this.direction = -1;
+            this.setFlipX(true);
+        }
 
         this.body.setVelocityX(this.direction * CONFIG.MOUSE_SPEED);
 
-        // Escalada si tiene kit y llega a un borde lateral
-        if (this.hasClimbKit && (this.body.blocked.left || this.body.blocked.right)) {
+        // El kit se usa al llegar al borde de una plataforma, no al chocar con una pared.
+        if (this.hasClimbKit && this.body.blocked.down && this._isApproachingEdge()) {
             this.setState('climbing');
             return;
         }
@@ -219,6 +223,9 @@ class Mouse extends BaseEntity {
         this.body.setGravityY(0);
         this.setTexture('mouse_cry').setDisplaySize(24, 28);
         this.playSound('mouse_cry', { loop: true, volume: 0.4 });
+        if (this.gameScene && this.gameScene.events) {
+            this.gameScene.events.emit('mouse:inactive', { reason: 'crying' });
+        }
     }
 
     static _cryUpdate() {
@@ -235,6 +242,7 @@ class Mouse extends BaseEntity {
         // Notificar a la escena
         if (this.gameScene && this.gameScene.events) {
             this.gameScene.events.emit('mouse:rescued', { withChips: this.hasChips });
+            this.gameScene.events.emit('mouse:inactive', { reason: 'rescued' });
         }
         // Desactivar físicas y destruir tras un momento
         this.body.enable = false;
@@ -251,5 +259,16 @@ class Mouse extends BaseEntity {
         }
         this.hasChips = false;
         this.setTexture('mouse').setDisplaySize(24, 24);
+    }
+
+    _isApproachingEdge() {
+        if (!this.gameScene || !this.gameScene.terrainLayer) return false;
+
+        const footY = Math.floor((this.body.bottom + 1) / CONFIG.TILE_SIZE);
+        const lookAheadX = this.direction > 0 ? this.body.right + 2 : this.body.left - 2;
+        const tileX = Math.floor(lookAheadX / CONFIG.TILE_SIZE);
+        const supportTile = this.gameScene.terrainLayer.getTileAt(tileX, footY);
+
+        return supportTile === null || !CONFIG.isSolidTileIndex(supportTile.index);
     }
 }

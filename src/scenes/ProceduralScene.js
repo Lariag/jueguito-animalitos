@@ -9,6 +9,8 @@ class ProceduralScene extends Phaser.Scene {
         const W = CONFIG.WIDTH;
         const H = CONFIG.HEIGHT;
 
+        this._createTooltip();
+
         // Fondo
         this.add.image(W / 2, H / 2, 'menu_bg').setDisplaySize(W, H);
 
@@ -52,8 +54,7 @@ class ProceduralScene extends Phaser.Scene {
             dispensadorKits: 2,
             afiladorUnas: 1,
             pelota: 2,
-            microfono: 1,
-            patasExtra: 3
+            microfono: 1
         };
 
         const startY = 130;
@@ -93,9 +94,8 @@ class ProceduralScene extends Phaser.Scene {
             { key: 'dispensadorKits', label: 'Dispensadores Kit' },
             { key: 'afiladorUnas', label: 'Afiladores' },
             { key: 'pelota', label: 'Pelotas' },
-            { key: 'microfono', label: 'Micrófonos' },
-            { key: 'patasExtra', label: 'Bolsas Patatas' }
-    ];
+            { key: 'microfono', label: 'Micrófonos' }
+        ];
 
         this._invTxts = {};
         invFields.forEach((f, i) => {
@@ -117,17 +117,21 @@ class ProceduralScene extends Phaser.Scene {
         // Botón generar
         const btnY = H - 100;
         const btnGen = this.add.image(W / 2 - 130, btnY, 'btn_normal').setDisplaySize(240, 56).setInteractive({ useHandCursor: true });
-        this.add.text(W / 2 - 130, btnY, '¡Generar y Jugar!', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#FFFFFF' }).setOrigin(0.5);
+        const genTxt = this.add.text(W / 2 - 130, btnY, '¡Generar y Jugar!', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#FFFFFF' }).setOrigin(0.5);
         btnGen.on('pointerover', () => btnGen.setTexture('btn_hover'));
         btnGen.on('pointerout', () => btnGen.setTexture('btn_normal'));
         btnGen.on('pointerdown', () => this._startGame());
+        this._attachTooltip(btnGen, 'Generar un nivel aleatorio con estos parametros y empezar a jugar.');
+        this._attachTooltip(genTxt, 'Generar un nivel aleatorio con estos parametros y empezar a jugar.');
 
         // Botón volver
         const btnBack = this.add.image(W / 2 + 130, btnY, 'btn_normal').setDisplaySize(180, 56).setInteractive({ useHandCursor: true });
-        this.add.text(W / 2 + 130, btnY, '← Volver', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#FFFFFF' }).setOrigin(0.5);
+        const backTxt = this.add.text(W / 2 + 130, btnY, '← Volver', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#FFFFFF' }).setOrigin(0.5);
         btnBack.on('pointerover', () => btnBack.setTexture('btn_hover'));
         btnBack.on('pointerout', () => btnBack.setTexture('btn_normal'));
         btnBack.on('pointerdown', () => this.scene.start('MenuScene'));
+        this._attachTooltip(btnBack, 'Volver al menu principal sin iniciar una partida.');
+        this._attachTooltip(backTxt, 'Volver al menu principal sin iniciar una partida.');
     }
 
     _makeArrow(x, y, label, onClick) {
@@ -142,6 +146,41 @@ class ProceduralScene extends Phaser.Scene {
         btn.on('pointerover', () => btn.setStyle({ color: '#FFD700' }));
         btn.on('pointerout', () => btn.setStyle({ color: '#FFFFFF' }));
         btn.on('pointerdown', onClick);
+        this._attachTooltip(btn, 'Ajustar el valor del parametro seleccionado.');
+    }
+
+    _createTooltip() {
+        this._tooltipBg = this.add.rectangle(0, 0, 380, 46, 0x000000, 0.82)
+            .setStrokeStyle(2, 0xFFE08A)
+            .setDepth(1000)
+            .setVisible(false);
+        this._tooltipText = this.add.text(0, 0, '', {
+            fontFamily: 'monospace',
+            fontSize: 13,
+            color: '#FFF6CC',
+            align: 'center',
+            wordWrap: { width: 340 }
+        }).setOrigin(0.5).setDepth(1001).setVisible(false);
+    }
+
+    _attachTooltip(target, text) {
+        if (!target || !text) return;
+        target.on('pointerover', (pointer) => this._showTooltip(pointer, text));
+        target.on('pointermove', (pointer) => this._showTooltip(pointer, text));
+        target.on('pointerout', () => this._hideTooltip());
+    }
+
+    _showTooltip(pointer, text) {
+        this._tooltipText.setText(text);
+        const bounds = this._tooltipText.getBounds();
+        this._tooltipBg.setSize(Math.max(220, bounds.width + 24), bounds.height + 16);
+        this._tooltipBg.setPosition(pointer.x, pointer.y - 28).setVisible(true);
+        this._tooltipText.setPosition(pointer.x, pointer.y - 28).setVisible(true);
+    }
+
+    _hideTooltip() {
+        this._tooltipBg.setVisible(false);
+        this._tooltipText.setVisible(false);
     }
 
     _startGame() {

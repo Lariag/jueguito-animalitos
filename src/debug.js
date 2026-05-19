@@ -154,19 +154,19 @@ const GameDebug = (() => {
         const gs = getGS();
         if (!gs) { console.log('[GameDebug] GameScene no activa'); return; }
         console.group('[GameDebug] Estado del juego');
-        console.log('Ratones:', gs.mice ? .getChildren().map(m => ({
+        console.log('Ratones:', gs.mice?.getChildren().map(m => ({
             x: Math.round(m.x),
             y: Math.round(m.y),
             state: m.state,
             hasChips: m.hasChips,
             active: m.active
         })));
-        console.log('Gatos:', gs.cats ? .getChildren().map(c => ({
+        console.log('Gatos:', gs.cats?.getChildren().map(c => ({
             x: Math.round(c.x),
             y: Math.round(c.y),
             state: c.state
         })));
-        console.log('Objetos colocados:', gs.placeableObjects ? .getChildren().map(o => ({
+        console.log('Objetos colocados:', gs.placeableObjects?.getChildren().map(o => ({
             type: o.objectType,
             x: Math.round(o.x),
             y: Math.round(o.y),

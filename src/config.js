@@ -107,3 +107,11 @@ CONFIG.COLOR_TO_OBJECT = {
   [CONFIG.LEVEL_COLORS.CAT_SPAWN]: 'cat_spawn',
   [CONFIG.LEVEL_COLORS.CHIPS]: 'chips'
 };
+
+CONFIG.NON_COLLIDING_TILES = new Set([
+    CONFIG.TILE.WALL_BG
+]);
+
+CONFIG.isSolidTileIndex = function (tileIndex) {
+    return tileIndex !== CONFIG.TILE.EMPTY && !CONFIG.NON_COLLIDING_TILES.has(tileIndex);
+};

@@ -21,9 +21,10 @@ class BaseEntity extends Phaser.Physics.Arcade.Sprite {
         this.sm = new StateMachine(this, initialState, stateDefinitions);
 
         // Rastreo de caída
-        this._fallStartY = 0;
+        this._fallStartY = y;
         this._wasOnGround = false;
-        this._fallThreshold = (CONFIG.FALL_SAFE_TILES + 1) * CONFIG.TILE_SIZE; // px
+        this._fallThreshold = CONFIG.FALL_SAFE_TILES * CONFIG.TILE_SIZE; // px
+        this._hasFallOrigin = false;
     }
 
     /** Debe llamarse desde GameScene.update() */
@@ -44,13 +45,15 @@ class BaseEntity extends Phaser.Physics.Arcade.Sprite {
         if (!onGround && this._wasOnGround) {
             // Acaba de dejar el suelo
             this._fallStartY = this.y;
+            this._hasFallOrigin = true;
         }
-        if (onGround && !this._wasOnGround) {
+        if (onGround && !this._wasOnGround && this._hasFallOrigin) {
             // Acaba de aterrizar
             const fallDist = this.y - this._fallStartY;
             if (fallDist > this._fallThreshold) {
                 this.onFallDamage(fallDist);
             }
+            this._hasFallOrigin = false;
         }
         this._wasOnGround = onGround;
     }
@@ -73,6 +76,11 @@ class BaseEntity extends Phaser.Physics.Arcade.Sprite {
         if (this.scene && this.scene.sound && this.scene.sound.get(key)) {
             this.scene.sound.play(key, config);
         }
+    }
+
+    setFallSafeTiles(numTiles) {
+        this._fallThreshold = Math.max(0, numTiles) * CONFIG.TILE_SIZE;
+        return this;
     }
 
 }

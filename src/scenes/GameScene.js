@@ -75,8 +75,7 @@ class GameScene extends Phaser.Scene {
             dispensadorKits: od.dispensadorKits || 0,
             afiladorUnas: od.afiladorUnas || 0,
             pelota: od.pelota || 0,
-            microfono: od.microfono || 0,
-            patasExtra: od.patasExtra || 0
+            microfono: od.microfono || 0
         };
 
         // Cooldowns activos { type → remainingMs }
@@ -147,7 +146,10 @@ class GameScene extends Phaser.Scene {
         this.terrainLayer.setDepth(CONFIG.DEPTH.TERRAIN);
 
         // Colisión en todos los tiles no vacíos (-1 = vacío en Phaser tilemap con data)
-        this.terrainLayer.setCollisionByExclusion([-1]);
+        this.terrainLayer.setCollisionByExclusion([
+            CONFIG.TILE.EMPTY,
+            ...CONFIG.NON_COLLIDING_TILES
+        ]);
 
         // Grupos de entidades y objetos
         this.mice = this.add.group({ runChildUpdate: false });
@@ -233,6 +235,7 @@ class GameScene extends Phaser.Scene {
             const offset = Phaser.Math.Between(-8, 8);
             const mouse = new Mouse(this, zone.x + offset, zone.y - CONFIG.TILE_SIZE, 1);
             mouse.gameScene = this;
+            mouse.setFallSafeTiles(this.levelConfig.umbralCaidaSegura || CONFIG.FALL_SAFE_TILES);
             this.mice.add(mouse);
 
             this._miceSpawned++;
@@ -256,7 +259,6 @@ class GameScene extends Phaser.Scene {
         // Entidades vs terreno
         this.physics.add.collider(this.mice, this.terrainLayer);
         this.physics.add.collider(this.cats, this.terrainLayer);
-        this.physics.add.collider(this.penguins, this.terrainLayer);
 
         // Objetos dinámicos vs terreno
         this.physics.add.collider(this.placeableObjects, this.terrainLayer);
@@ -264,6 +266,13 @@ class GameScene extends Phaser.Scene {
         // Ratones vs objetos colocables (overlap para interacciones)
         this.physics.add.overlap(this.mice, this.placeableObjects, (mouse, obj) => {
             if (obj.onInteract) obj.onInteract(mouse);
+        });
+
+        this.physics.add.overlap(this.mice, this.cats, (mouse, cat) => {
+            if (!mouse.sm.isAny('crying', 'rescued') && cat && cat._targetMouse !== mouse) {
+                cat._targetMouse = mouse;
+                cat.setState('biting');
+            }
         });
 
         // Ratones vs zonas de madriguera
@@ -319,7 +328,7 @@ class GameScene extends Phaser.Scene {
         });
 
         // Teclas 1-6 para seleccionar objetos
-        const types = ['camaElastica', 'dispensadorKits', 'afiladorUnas', 'pelota', 'microfono', 'patasExtra'];
+        const types = ['camaElastica', 'dispensadorKits', 'afiladorUnas', 'pelota', 'microfono'];
         types.forEach((type, i) => {
             this.input.keyboard.on(`keydown-${i + 1}`, () => this.selectObject(type));
         });
@@ -394,6 +403,13 @@ class GameScene extends Phaser.Scene {
 
     _isValidPlacement(type, tileX, tileY) {
         if (!this.terrainLayer) return false;
+        const worldX = tileX * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+        const worldY = tileY * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+
+        if (!this._isPlacementAreaFree(worldX, worldY, type)) {
+            return false;
+        }
+
         switch (type) {
         case 'camaElastica':
             return Trampoline.canPlace(this.terrainLayer, tileX, tileY);
@@ -405,11 +421,27 @@ class GameScene extends Phaser.Scene {
             return Ball.canPlace(this.terrainLayer, tileX, tileY);
         case 'microfono':
             return Microphone.canPlace(this.terrainLayer, tileX, tileY);
-        case 'patasExtra':
-            return ChipsObject.canPlace(this.terrainLayer, tileX, tileY);
         default:
             return false;
         }
+    }
+
+    _isPlacementAreaFree(worldX, worldY, type) {
+        const minDistanceByType = {
+            camaElastica: 28,
+            dispensadorKits: 18,
+            afiladorUnas: 18,
+            pelota: 16,
+            microfono: 18
+        };
+
+        const minDistance = minDistanceByType[type] || 16;
+        return !this.placeableObjects.getChildren().some((obj) => {
+            if (!obj.active) return false;
+            const dx = obj.x - worldX;
+            const dy = obj.y - worldY;
+            return (dx * dx + dy * dy) < (minDistance * minDistance);
+        });
     }
 
     _placeObjectAt(type, x, y) {
@@ -429,9 +461,6 @@ class GameScene extends Phaser.Scene {
             break;
         case 'microfono':
             obj = new Microphone(this, x, y, () => this._startCooldown('microfono', CONFIG.MICROPHONE_COOLDOWN));
-            break;
-        case 'patasExtra':
-            obj = new ChipsObject(this, x, y);
             break;
         }
         if (obj) {
@@ -546,7 +575,11 @@ class GameScene extends Phaser.Scene {
                 rescuedChips: this._rescuedChips,
                 total: this._totalMice
             });
-            this._checkVictory();
+            this._checkEndCondition();
+        });
+
+        this.events.on('mouse:inactive', () => {
+            this._checkEndCondition();
         });
 
         // Cuando un chiste termina, los pingüinos escuchando se van
@@ -567,7 +600,7 @@ class GameScene extends Phaser.Scene {
 
     // ── Victoria / Derrota ────────────────────────────────────────────────────
 
-    _checkVictory() {
+    _checkEndCondition() {
         const cond = this.levelConfig.condicion;
 
         // ¿Ya no quedan ratones activos?

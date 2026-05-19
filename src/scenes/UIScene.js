@@ -27,6 +27,7 @@ class UIScene extends Phaser.Scene {
 
         this._createTopPanel();
         this._createBottomPanel();
+        this._createTooltip();
         this._bindEvents();
     }
 
@@ -46,7 +47,7 @@ class UIScene extends Phaser.Scene {
         const style = { fontFamily: '"Press Start 2P"', fontSize: '16px', color: '#FFFFFF' };
         const cond = this.levelConfig.condicion;
 
-        this._txtRescued = this.add.text(40, TPH / 2, this._getRescuedText(0, cond.ratonesSalvados), style)
+        this._txtRescued = this.add.text(40, TPH / 2, this._getRescuedText(0, this.levelConfig.ratones), style)
             .setOrigin(0, 0.5).setDepth(CONFIG.DEPTH.UI + 1);
 
         this._txtChips = this.add.text(W / 2, TPH / 2, this._getChipsText(0, cond.conPatata), style)
@@ -95,9 +96,8 @@ class UIScene extends Phaser.Scene {
             { key: 'dispensadorKits', label: '2', icon: 'dispenser' },
             { key: 'afiladorUnas', label: '3', icon: 'nail_sharpener' },
             { key: 'pelota', label: '4', icon: 'ball' },
-            { key: 'microfono', label: '5', icon: 'microphone' },
-            { key: 'patasExtra', label: '6', icon: 'chips_bag' }
-    ];
+            { key: 'microfono', label: '5', icon: 'microphone' }
+        ];
 
         const totalW = types.length * (slotSize + gap) - gap;
         const startX = (W - totalW) / 2;
@@ -147,18 +147,76 @@ class UIScene extends Phaser.Scene {
         // Clic
         bg.setInteractive({ useHandCursor: true });
         bg.on('pointerdown', () => {
-            if (count <= 0) return;
+            if ((this._inventory[typeInfo.key] || 0) <= 0) return;
             this.scene.get('GameScene').events.emit('ui:selectObject', typeInfo.key);
         });
         bg.on('pointerover', () => bg.setTexture('ui_slot_selected'));
         bg.on('pointerout', () => bg.setTexture('ui_slot'));
 
-        return { g, bg, icon, countTxt, cdOverlay, cdTxt, key: typeInfo.key };
+        this._attachTooltip(bg, this._getSlotTooltip(typeInfo.key));
+
+        return { g, bg, icon, countTxt, cdOverlay, cdTxt, key: typeInfo.key, count };
+    }
+
+    _createTooltip() {
+        this._tooltip = this.add.container(0, 0)
+            .setDepth(CONFIG.DEPTH.UI + 20)
+            .setVisible(false);
+
+        const bg = this.add.rectangle(0, 0, 260, 54, 0x000000, 0.85)
+            .setStrokeStyle(2, 0xFFE08A);
+        const txt = this.add.text(0, 0, '', {
+            fontFamily: 'monospace',
+            fontSize: '13px',
+            color: '#FFF6CC',
+            align: 'center',
+            wordWrap: { width: 230 }
+        }).setOrigin(0.5);
+
+        this._tooltipBg = bg;
+        this._tooltipText = txt;
+        this._tooltip.add([bg, txt]);
+    }
+
+    _attachTooltip(target, text) {
+        if (!target || !text) return;
+
+        target.on('pointerover', (pointer) => {
+            this._tooltipText.setText(text);
+            const bounds = this._tooltipText.getBounds();
+            this._tooltipBg.setSize(Math.max(180, bounds.width + 24), bounds.height + 18);
+            this._tooltip.setPosition(
+                Phaser.Math.Clamp(pointer.x, this._tooltipBg.width / 2 + 8, CONFIG.WIDTH - this._tooltipBg.width / 2 - 8),
+                CONFIG.HEIGHT - CONFIG.HUD_HEIGHT - 34
+            );
+            this._tooltip.setVisible(true);
+        });
+        target.on('pointermove', (pointer) => {
+            if (!this._tooltip.visible) return;
+            this._tooltip.setX(
+                Phaser.Math.Clamp(pointer.x, this._tooltipBg.width / 2 + 8, CONFIG.WIDTH - this._tooltipBg.width / 2 - 8)
+            );
+        });
+        target.on('pointerout', () => this._tooltip.setVisible(false));
+    }
+
+    _getSlotTooltip(type) {
+        const descriptions = {
+            camaElastica: 'Cama elastica: rebota a ratones y objetos al aterrizar.',
+            dispensadorKits: 'Dispensador: el primer raton que lo toca recibe un kit de escalada.',
+            afiladorUnas: 'Afilador: activa excavacion vertical en un raton.',
+            pelota: 'Pelota: redirige ratones y puede ser lanzada por gatos.',
+            microfono: 'Microfono: un raton cuenta un chiste y distrae a los pinguinos.'
+        };
+
+        return descriptions[type] || '';
     }
 
     _updateSlotCount(type, count) {
         const slot = this._slots[type];
         if (!slot) return;
+        this._inventory[type] = count;
+        slot.count = count;
         slot.countTxt.setText(count.toString());
         slot.countTxt.setColor(count > 0 ? '#FFFFFF' : '#666666');
     }
@@ -242,6 +300,8 @@ class UIScene extends Phaser.Scene {
         btn.on('pointerover', () => btn.setTexture('btn_hover'));
         btn.on('pointerout', () => btn.setTexture('btn_normal'));
         btn.on('pointerdown', onClick);
+
+        this._attachTooltip(btn, `Accion: ${label.replace(/^[^A-Za-zÁÉÍÓÚáéíóúÑñ]+\s*/, '')}`);
     }
 
     // ── Bind de eventos de GameScene ──────────────────────────────────────────
@@ -251,9 +311,8 @@ class UIScene extends Phaser.Scene {
         if (!gs) return;
 
         gs.events.on('game:statsUpdate', ({ rescued, rescuedChips, total }) => {
-            const cond = this.levelConfig.condicion;
-            this._txtRescued.setText(this._getRescuedText(rescued, cond.ratonesSalvados));
-            this._txtChips.setText(this._getChipsText(rescuedChips, cond.conPatata));
+            this._txtRescued.setText(this._getRescuedText(rescued, total));
+            this._txtChips.setText(this._getChipsText(rescuedChips, this.levelConfig.condicion.conPatata));
         });
 
         gs.events.on('game:inventoryUpdate', (inv) => {

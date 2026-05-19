@@ -49,7 +49,7 @@ class PlaceableObject extends Phaser.Physics.Arcade.Sprite {
     /** Comprueba si el tile de abajo es suelo sólido */
     static _hasSolidBelow(layer, tileX, tileY) {
         const below = layer.getTileAt(tileX, tileY + 1);
-        return below !== null && below.index !== CONFIG.TILE.EMPTY;
+        return below !== null && CONFIG.isSolidTileIndex(below.index);
     }
 
     /** Comprueba que el tile en (tileX, tileY) esté vacío (para no superponer) */
