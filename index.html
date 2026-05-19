@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=1280" />
+        <title>JueguitoOnlain</title>
+
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet" />
+
+        <style>
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            
+            html,
+            body {
+                width: 100%;
+                height: 100%;
+                background: #0d0d1a;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+            }
+            
+            canvas {
+                display: block;
+                image-rendering: pixelated;
+                image-rendering: crisp-edges;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <!-- Phaser 3 -->
+        <script src="https://cdn.jsdelivr.net/npm/phaser@3.88.2/dist/phaser.min.js"></script>
+
+        <!-- Configuración global y constantes -->
+        <script src="src/config.js"></script>
+        <script src="src/utils/constants.js"></script>
+        <script src="src/utils/StateMachine.js"></script>
+
+        <!-- Datos de niveles -->
+        <script src="src/levels.js"></script>
+
+        <!-- Parseo y generación de niveles -->
+        <script src="src/level/LevelParser.js"></script>
+        <script src="src/level/LevelGenerator.js"></script>
+
+        <!-- Entidades (orden: base → subclases) -->
+        <script src="src/entities/BaseEntity.js"></script>
+        <script src="src/entities/Mouse.js"></script>
+        <script src="src/entities/Cat.js"></script>
+        <script src="src/entities/Penguin.js"></script>
+
+        <!-- Objetos colocables (base primero) -->
+        <script src="src/objects/PlaceableObject.js"></script>
+        <script src="src/objects/Trampoline.js"></script>
+        <script src="src/objects/ClimbingKitDispenser.js"></script>
+        <script src="src/objects/NailSharpener.js"></script>
+        <script src="src/objects/Ball.js"></script>
+        <script src="src/objects/Microphone.js"></script>
+        <script src="src/objects/Chips.js"></script>
+
+        <!-- Escenas (Boot primero; Main siempre al final) -->
+        <script src="src/scenes/BootScene.js"></script>
+        <script src="src/scenes/PreloadScene.js"></script>
+        <script src="src/scenes/MenuScene.js"></script>
+        <script src="src/scenes/LevelSelectScene.js"></script>
+        <script src="src/scenes/UIScene.js"></script>
+        <script src="src/scenes/GameScene.js"></script>
+        <script src="src/scenes/ProceduralScene.js"></script>
+
+        <!-- Punto de entrada -->
+        <script src="src/main.js"></script>
+
+    </body>
+
+</html>
