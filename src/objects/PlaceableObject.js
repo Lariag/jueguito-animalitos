@@ -11,10 +11,10 @@ class PlaceableObject extends Phaser.Physics.Arcade.Sprite {
      * @param {number} displayW — ancho de visualización objetivo
      * @param {number} displayH — alto de visualización objetivo
      */
-    constructor(scene, x, y, texture, displayW, displayH) {
+    constructor(scene, x, y, texture, displayW, displayH, isStatic = true) {
         super(scene, x, y, texture);
         scene.add.existing(this);
-        scene.physics.add.existing(this, true); // true = cuerpo estático
+        scene.physics.add.existing(this, isStatic); // true = estático, false = dinámico
 
         this.setDepth(CONFIG.DEPTH.OBJECTS);
         if (displayW && displayH) this.setDisplaySize(displayW, displayH);

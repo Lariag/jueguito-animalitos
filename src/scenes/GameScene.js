@@ -34,6 +34,8 @@ class GameScene extends Phaser.Scene {
             if (this.sound.get('music_game')) {
                 this.sound.play('music_game', { loop: true, volume: 0.35 });
             }
+        }).catch(err => {
+            console.error('GameScene: error al construir el nivel —', err);
         });
     }
 
@@ -521,8 +523,10 @@ class GameScene extends Phaser.Scene {
                 const dx = e.x - cx;
                 const dy = e.y - cy;
                 const d = dx * dx + dy * dy;
-                if (d < minDist) { minDist = d;
-                    nearest = e; }
+                if (d < minDist) {
+                    minDist = d;
+                    nearest = e;
+                }
             });
         };
         check(this.mice);

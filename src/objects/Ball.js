@@ -11,11 +11,9 @@ class Ball extends PlaceableObject {
      * @param {Function} onCooldownStart — callback al caer al vacío
      */
     constructor(scene, x, y, onCooldownStart) {
-        super(scene, x, y, 'ball', 20, 20);
+        super(scene, x, y, 'ball', 20, 20, false); // cuerpo dinámico
         this.objectType = 'ball';
 
-        // La pelota tiene física dinámica (no estática)
-        this.body.setStatic(false);
         this.body.setCircle(9, 1, 1);
         this.body.setBounce(0.4);
         this.body.setFriction(0.8);

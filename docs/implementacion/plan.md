@@ -23,6 +23,10 @@ El desarrollo se divide en 8 fases secuenciales. Cada fase tiene un conjunto de 
 - [x] `docs/implementacion/arquitectura.md`
 - [x] `docs/implementacion/plan.md`
 
+**Documentación de desarrollo (generada durante implementación):**
+- [x] [`docs/bugs-resueltos.md`](../bugs-resueltos.md) — Registro de bugs encontrados y resueltos en el juego
+- [x] [`docs/testing.md`](../testing.md) — Documentación de `test_game.py` y `src/debug.js`
+
 ---
 
 ### Fase 1 — Scaffolding del Proyecto

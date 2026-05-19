@@ -5,10 +5,8 @@
 
 class ChipsObject extends PlaceableObject {
     constructor(scene, x, y) {
-        super(scene, x, y, 'chips_bag', 20, 24);
+        super(scene, x, y, 'chips_bag', 20, 24, false); // cuerpo dinámico: cae por gravedad
         this.objectType = 'chips';
-        // La bolsa cae por gravedad hasta el suelo
-        this.body.setStatic(false);
         this.body.setSize(16, 20);
     }
 
