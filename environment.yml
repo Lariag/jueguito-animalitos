@@ -1,0 +1,10 @@
+name: jueguito-onlain
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pygame>=2.6
+  - pytest>=8.0
+  - ruff>=0.4
+  - pyinstaller>=6.0
+  - numpy>=1.26

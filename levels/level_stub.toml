@@ -1,0 +1,19 @@
+id = "level_stub"
+name = "Nivel stub"
+width = 32
+height = 18
+mouse_total = 5
+mouse_spawn_interval_ms = 1000
+rescue_target = 3
+chips_required = true
+penguin_enabled = true
+penguin_spawn_min_ms = 15000
+penguin_spawn_max_ms = 30000
+
+[inventory]
+trampoline = 1
+climb_dispenser = 1
+nail_sharpener = 1
+ball = 1
+microphone = 1
+chips = 0
